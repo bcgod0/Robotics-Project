@@ -11,18 +11,36 @@ Implements a complete Retrieval-Augmented Generation (RAG) pipeline using:
 """
 
 import json
+import math
 import os
-from typing import Any, Callable, Dict, List, Optional, Tuple
+import re
+from collections import Counter
+from typing import Any, Callable, Dict, List, Optional
 
-import numpy as np
+# ── Optional Heavy Deps (gracefully bypassed on Vercel serverless) ───────────
+try:
+    import numpy as np  # type: ignore
+    NUMPY_AVAILABLE = True
+except ImportError:
+    np = None
+    NUMPY_AVAILABLE = False
 
-# ── FAISS Import ─────────────────────────────────────────────────────────────
 try:
     import faiss  # type: ignore
     FAISS_AVAILABLE = True
 except ImportError:
     faiss = None
     FAISS_AVAILABLE = False
+
+_STOP_WORDS = {
+    "a", "an", "and", "are", "as", "at", "be", "by", "for", "from", "has", "he",
+    "in", "is", "it", "its", "of", "on", "that", "the", "to", "was", "were", "will", "with",
+}
+
+
+def _tokenize(text: str) -> List[str]:
+    tokens = re.findall(r"[a-z0-9+#\.]+", (text or "").lower())
+    return [t for t in tokens if len(t) > 1 and t not in _STOP_WORDS]
 
 # ── Embedding Backend (SentenceTransformer → TF-IDF fallback) ────────────────
 _ST_MODEL = None
@@ -47,7 +65,7 @@ def _get_sentence_transformer():
     return _ST_MODEL
 
 
-def _l2_normalize(vectors: np.ndarray) -> np.ndarray:
+def _l2_normalize(vectors):
     """L2-normalize rows so inner product equals cosine similarity."""
     vectors = np.asarray(vectors, dtype=np.float32)
     if vectors.ndim == 1:
@@ -57,42 +75,87 @@ def _l2_normalize(vectors: np.ndarray) -> np.ndarray:
     return vectors / norms
 
 
+class PurePythonTFIDF:
+    """Zero-dependency TF-IDF + cosine similarity fallback for Vercel serverless."""
+
+    def __init__(self):
+        self.idf: Dict[str, float] = {}
+        self.doc_vectors: List[Dict[str, float]] = []
+
+    def fit(self, texts: List[str]) -> int:
+        tokenized = [_tokenize(t) for t in texts]
+        n_docs = len(tokenized)
+        df: Counter = Counter()
+        for toks in tokenized:
+            df.update(set(toks))
+        self.idf = {
+            tok: math.log((n_docs + 1) / (cnt + 1)) + 1.0
+            for tok, cnt in df.items()
+        }
+        self.doc_vectors = [self._vec(toks) for toks in tokenized]
+        return len(self.idf)
+
+    def _vec(self, tokens: List[str]) -> Dict[str, float]:
+        tf = Counter(tokens)
+        vec = {t: (1.0 + math.log(c)) * self.idf[t] for t, c in tf.items() if t in self.idf}
+        norm = math.sqrt(sum(v * v for v in vec.values())) or 1.0
+        return {t: v / norm for t, v in vec.items()}
+
+    def search(self, query: str, top_k: int = 4) -> List[tuple]:
+        q_vec = self._vec(_tokenize(query))
+        scored = []
+        for idx, d_vec in enumerate(self.doc_vectors):
+            sim = sum(v * d_vec.get(t, 0.0) for t, v in q_vec.items())
+            scored.append((idx, float(sim)))
+        scored.sort(key=lambda x: x[1], reverse=True)
+        return scored[:top_k]
+
+
 class DenseEmbedder:
     """
     Produces normalized float32 dense vectors for FAISS indexing.
     Uses SentenceTransformer when USE_SENTENCE_TRANSFORMERS=1, otherwise
-    fits a lightweight scikit-learn TfidfVectorizer (zero network required).
+    scikit-learn TfidfVectorizer (or pure-Python fallback on serverless).
     """
 
     def __init__(self):
-        self.backend = "tfidf"
+        self.backend = "pure-python-tfidf"
         self.vectorizer = None
-        self.st_model = _get_sentence_transformer()
+        self.st_model = _get_sentence_transformer() if NUMPY_AVAILABLE else None
         if self.st_model is not None:
             self.backend = "sentence-transformers/all-MiniLM-L6-v2"
 
-    def fit_transform(self, texts: List[str]) -> np.ndarray:
+    def fit_transform(self, texts: List[str]):
+        if not NUMPY_AVAILABLE:
+            return None
         if not texts:
             return np.zeros((0, 1), dtype=np.float32)
         if self.st_model is not None:
             emb = self.st_model.encode(texts, convert_to_numpy=True)
             return _l2_normalize(emb)
 
-        from sklearn.feature_extraction.text import TfidfVectorizer
-        self.vectorizer = TfidfVectorizer(
-            stop_words="english",
-            ngram_range=(1, 2),
-            max_features=2048,
-            sublinear_tf=True,
-        )
-        matrix = self.vectorizer.fit_transform(texts).toarray()
-        if matrix.shape[1] == 0:
-            # Handle edge case where all tokens are stop words
-            self.vectorizer = TfidfVectorizer(ngram_range=(1, 1), max_features=256)
+        try:
+            from sklearn.feature_extraction.text import TfidfVectorizer
+            self.vectorizer = TfidfVectorizer(
+                stop_words="english",
+                ngram_range=(1, 2),
+                max_features=2048,
+                sublinear_tf=True,
+            )
             matrix = self.vectorizer.fit_transform(texts).toarray()
-        return _l2_normalize(matrix)
+            if matrix.shape[1] == 0:
+                self.vectorizer = TfidfVectorizer(ngram_range=(1, 1), max_features=256)
+                matrix = self.vectorizer.fit_transform(texts).toarray()
+            self.backend = "tfidf"
+            return _l2_normalize(matrix)
+        except ImportError:
+            self.vectorizer = None
+            self.backend = "pure-python-tfidf"
+            return None
 
-    def transform(self, texts: List[str]) -> np.ndarray:
+    def transform(self, texts: List[str]):
+        if not NUMPY_AVAILABLE:
+            return None
         if not texts:
             return np.zeros((0, 1), dtype=np.float32)
         if self.st_model is not None:
@@ -133,22 +196,24 @@ def chunk_text(text: str, chunk_size: int = 450, overlap: int = 80) -> List[str]
 
 # ── Generic FAISS Vector Store ───────────────────────────────────────────────
 class FAISSVectorStore:
-    """Thin, transparent wrapper around FAISS IndexFlatIP (cosine similarity)."""
+    """Thin, transparent wrapper around FAISS IndexFlatIP (with pure-Python fallback on serverless)."""
 
     def __init__(self, name: str = "default"):
         self.name = name
         self.embedder = DenseEmbedder()
+        self.pure_tfidf = PurePythonTFIDF()
         self.index = None
-        self.vectors: Optional[np.ndarray] = None
+        self.vectors = None
         self.documents: List[Dict[str, Any]] = []
         self.dimension: int = 0
+        self.vector_engine: str = "FAISS IndexFlatIP" if (FAISS_AVAILABLE and NUMPY_AVAILABLE) else "Pure-Python Cosine"
 
     @property
     def count(self) -> int:
         return len(self.documents)
 
     def build(self, documents: List[Dict[str, Any]], text_key: str = "text") -> Dict[str, Any]:
-        """Embed documents and build the FAISS index."""
+        """Embed documents and build the FAISS index (or pure-Python fallback)."""
         texts = [str(doc.get(text_key, "")) for doc in documents]
         if not texts:
             self.documents = []
@@ -157,19 +222,25 @@ class FAISSVectorStore:
             self.dimension = 0
             return {"status": "empty", "indexed": 0, "backend": self.embedder.backend}
 
-        vectors = self.embedder.fit_transform(texts)
-        self.vectors = vectors
-        self.dimension = int(vectors.shape[1])
         self.documents = list(documents)
+        vectors = self.embedder.fit_transform(texts)
 
-        if FAISS_AVAILABLE:
-            index = faiss.IndexFlatIP(self.dimension)
-            index.add(vectors)
-            self.index = index
-            engine = "FAISS IndexFlatIP"
+        if vectors is not None and NUMPY_AVAILABLE:
+            self.vectors = vectors
+            self.dimension = int(vectors.shape[1])
+            if FAISS_AVAILABLE:
+                index = faiss.IndexFlatIP(self.dimension)
+                index.add(vectors)
+                self.index = index
+                self.vector_engine = "FAISS IndexFlatIP"
+            else:
+                self.index = None
+                self.vector_engine = "NumPy Cosine Fallback"
         else:
+            self.vectors = None
             self.index = None
-            engine = "NumPy Cosine Fallback"
+            self.dimension = self.pure_tfidf.fit(texts)
+            self.vector_engine = "Pure-Python Cosine Fallback"
 
         return {
             "status": "ok",
@@ -177,7 +248,7 @@ class FAISSVectorStore:
             "indexed": len(self.documents),
             "dimension": self.dimension,
             "embedding_backend": self.embedder.backend,
-            "vector_engine": engine,
+            "vector_engine": self.vector_engine,
         }
 
     def search(self, query: str, top_k: int = 4) -> List[Dict[str, Any]]:
@@ -185,19 +256,21 @@ class FAISSVectorStore:
         if not self.documents or not (query or "").strip():
             return []
         k = min(max(1, top_k), len(self.documents))
-        q_vec = self.embedder.transform([query])
 
-        if FAISS_AVAILABLE and self.index is not None:
-            scores, indices = self.index.search(q_vec, k)
-            score_list = scores[0].tolist()
-            idx_list = indices[0].tolist()
+        if self.vectors is not None and NUMPY_AVAILABLE:
+            q_vec = self.embedder.transform([query])
+            if FAISS_AVAILABLE and self.index is not None:
+                scores, indices = self.index.search(q_vec, k)
+                pairs = list(zip(indices[0].tolist(), scores[0].tolist()))
+            else:
+                sims = np.dot(self.vectors, q_vec.T).flatten()
+                idx_list = np.argsort(sims)[::-1][:k].tolist()
+                pairs = [(i, float(sims[i])) for i in idx_list]
         else:
-            sims = np.dot(self.vectors, q_vec.T).flatten()
-            idx_list = np.argsort(sims)[::-1][:k].tolist()
-            score_list = [float(sims[i]) for i in idx_list]
+            pairs = self.pure_tfidf.search(query, top_k=k)
 
         results: List[Dict[str, Any]] = []
-        for rank, (idx, score) in enumerate(zip(idx_list, score_list), start=1):
+        for rank, (idx, score) in enumerate(pairs, start=1):
             if idx < 0 or idx >= len(self.documents):
                 continue
             item = dict(self.documents[idx])

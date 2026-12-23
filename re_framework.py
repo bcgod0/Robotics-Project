@@ -52,7 +52,11 @@ class FrameworkLogger:
     def __init__(self, log_path: str = LOG_FILE):
         self.log_path = log_path
         self.entries: List[Dict[str, str]] = []
-        os.makedirs(os.path.dirname(self.log_path), exist_ok=True)
+        try:
+            os.makedirs(os.path.dirname(self.log_path), exist_ok=True)
+        except OSError:
+            import tempfile
+            self.log_path = os.path.join(tempfile.gettempdir(), "re_framework.log")
 
     def log(self, level: str, state: str, message: str) -> None:
         ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
