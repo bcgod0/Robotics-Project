@@ -1,0 +1,10 @@
+[2026-12-23 15:36:41] [INFO ] [INIT                ] uipath_queue.csv empty; loaded 3 sample transactions for RE Framework demo.
+[2026-12-23 15:36:41] [INFO ] [GET_TRANSACTION_DATA] Fetched Transaction #1: Demo Candidate → AI / ML Engineer
+[2026-12-23 15:36:41] [ERROR] [PROCESS_TRANSACTION ] SystemException on #1 (Retry 1/2): Simulated transient Excel COM lock (HTTP 503 / File Busy).
+[2026-12-23 15:36:41] [INFO ] [PROCESS_TRANSACTION ] Transaction #1 SUCCEEDED → Demo Candidate | AI / ML Engineer | 84% | Tier A (Strong Match)
+[2026-12-23 15:36:41] [INFO ] [GET_TRANSACTION_DATA] Fetched Transaction #2:  → Data Analyst
+[2026-12-23 15:36:41] [WARN ] [PROCESS_TRANSACTION ] BusinessRuleException (NO RETRY) on #2: Missing required Candidate Name or Job Title.
+[2026-12-23 15:36:41] [INFO ] [GET_TRANSACTION_DATA] Fetched Transaction #3: Rijul Sharma → Python Backend Engineer
+[2026-12-23 15:36:41] [INFO ] [PROCESS_TRANSACTION ] Transaction #3 SUCCEEDED → Rijul Sharma | Python Backend Engineer | 68% | Tier B (Moderate Match)
+[2026-12-23 15:36:41] [INFO ] [GET_TRANSACTION_DATA] No more transaction items in queue.
+[2026-12-23 15:36:41] [INFO ] [END_PROCESS         ] RE Framework finished. Stats={'total': 3, 'succeeded': 2, 'business_exceptions': 1, 'system_exceptions': 0, 'retries_used': 1} | Excel=skipped (no valid rows)

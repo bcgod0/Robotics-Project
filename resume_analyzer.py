@@ -698,6 +698,216 @@ async def health_check():
     }
 
 
+# ── CA212E Syllabus Modules: Unit 1 (RAG), Unit 2 (Multi-Agent), Unit 5 (RE) ─
+from rag_engine import (
+    resume_rag_store as _resume_rag_store,
+    job_rag_store as _job_rag_store,
+    chat_with_pdf as _chat_with_pdf,
+)
+from agent_system import MultiAgentOrchestrator as _MultiAgentOrchestrator
+from re_framework import (
+    run_re_framework_demo as _run_re_framework,
+    read_queue_items as _read_queue_items,
+    get_recent_logs as _get_re_logs,
+)
+
+
+def _safe_uipath_log(**kwargs):
+    from uipath_exporter import append_result as _append
+    return _append(**kwargs)
+
+
+_multi_agent = _MultiAgentOrchestrator(
+    extract_skills_fn=extract_skills,
+    analyze_gap_fn=analyze_target_job,
+    call_llm_fn=call_llm,
+    resume_rag_store=_resume_rag_store,
+    job_rag_store=_job_rag_store,
+    queue_log_fn=_safe_uipath_log,
+)
+
+
+@app.get("/lab", response_class=HTMLResponse)
+async def serve_syllabus_lab():
+    """Serves the CA212E Interactive Syllabus Lab (Units 1-5)."""
+    candidate_paths = [
+        os.path.join(stitch_assets_dir, "syllabus_lab.html"),
+        os.path.join(os.getcwd(), "stitch_assets", "syllabus_lab.html"),
+        os.path.join(_base_dir, "stitch_assets", "syllabus_lab.html"),
+    ]
+    for p in candidate_paths:
+        if os.path.exists(p):
+            with open(p, "r", encoding="utf-8") as f:
+                return HTMLResponse(content=f.read())
+    return HTMLResponse("<h1>Syllabus Lab template not found.</h1>", status_code=404)
+
+
+@app.get("/api/rag/status")
+async def api_rag_status():
+    """Return FAISS index metadata for Unit 1."""
+    return {
+        "resume_index": _resume_rag_store.info(),
+        "jobs_index": _job_rag_store.ensure_loaded(),
+    }
+
+
+@app.post("/api/rag/index")
+async def api_rag_index(
+    resume_file: Optional[UploadFile] = File(None),
+    resume_text: str = Form(""),
+):
+    """Unit 1: Extract PDF/text resume, chunk it, and index into FAISS."""
+    try:
+        extracted = ""
+        source_name = "pasted_resume.txt"
+        if resume_file is not None and getattr(resume_file, "filename", None):
+            source_name = resume_file.filename
+            suffix = os.path.splitext(source_name)[1] or ".pdf"
+            with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
+                shutil.copyfileobj(resume_file.file, tmp)
+                tmp_path = tmp.name
+            try:
+                extracted = parse_resume_pdf(tmp_path)
+            finally:
+                try:
+                    os.remove(tmp_path)
+                except Exception:
+                    pass
+        if not extracted.strip() and resume_text.strip():
+            extracted = resume_text.strip()
+        if not extracted.strip():
+            return JSONResponse(
+                status_code=400,
+                content={"status": "error", "message": "Please upload a PDF or paste resume text to index."},
+            )
+        meta = _resume_rag_store.index_resume(extracted, source_name=source_name)
+        return JSONResponse(content=meta)
+    except Exception as exc:
+        return JSONResponse(status_code=500, content={"status": "error", "message": str(exc)})
+
+
+@app.post("/api/chat-pdf")
+async def api_chat_pdf(
+    question: str = Form(...),
+    prompt_mode: str = Form("chain_of_thought"),
+    top_k: int = Form(4),
+):
+    """Unit 1 Hands-on: Chat with PDFs using FAISS RAG + Prompt Engineering."""
+    if not question.strip():
+        return JSONResponse(status_code=400, content={"status": "error", "message": "Question cannot be empty."})
+    result = _chat_with_pdf(
+        question=question.strip(),
+        rag_store=_resume_rag_store,
+        call_llm_fn=call_llm,
+        prompt_mode=prompt_mode,
+        top_k=max(1, min(int(top_k), 8)),
+        chat_history=_multi_agent.memory.get_history(),
+    )
+    status_code = 200 if result.get("status") == "ok" else 400
+    return JSONResponse(status_code=status_code, content=result)
+
+
+@app.post("/api/rag/match-jobs")
+async def api_rag_match_jobs(
+    query: str = Form(""),
+    top_k: int = Form(5),
+):
+    """Unit 1: Semantic FAISS search over sample_jobs.json."""
+    search_q = query.strip() or _resume_rag_store.raw_text
+    if not search_q:
+        return JSONResponse(
+            status_code=400,
+            content={"status": "error", "message": "Provide a query or index a resume PDF first."},
+        )
+    jobs = _job_rag_store.search_jobs(search_q, top_k=max(1, min(int(top_k), 10)))
+    return JSONResponse(content={"status": "ok", "count": len(jobs), "jobs": jobs})
+
+
+@app.post("/api/agent/run")
+async def api_agent_run(
+    resume_text: str = Form(""),
+    goal: str = Form("Find my best matching jobs and analyze skill gaps"),
+    top_k_jobs: int = Form(3),
+):
+    """Unit 2: Run Multi-Agent Orchestrator with explicit ReAct (Plan → Execute → Observe)."""
+    text = resume_text.strip() or _resume_rag_store.raw_text
+    if not text:
+        return JSONResponse(
+            status_code=400,
+            content={"status": "error", "message": "Provide resume text or index a resume PDF in Unit 1 first."},
+        )
+    try:
+        result = _multi_agent.run_rag_matching_workflow(
+            resume_text=text,
+            goal=goal,
+            top_k_jobs=max(1, min(int(top_k_jobs), 5)),
+            source_name=_resume_rag_store.source_name or "agent_resume.txt",
+        )
+        return JSONResponse(content=result)
+    except Exception as exc:
+        return JSONResponse(status_code=500, content={"status": "error", "message": str(exc)})
+
+
+@app.post("/api/voice-agent")
+async def api_voice_agent(
+    question: str = Form(...),
+    prompt_mode: str = Form("chain_of_thought"),
+):
+    """Unit 2: Real-Time Voice / Chat Agent backed by Memory + FAISS RAG."""
+    if not question.strip():
+        return JSONResponse(status_code=400, content={"status": "error", "message": "Prompt cannot be empty."})
+    result = _multi_agent.run_career_coach(
+        question=question.strip(),
+        prompt_mode=prompt_mode,
+        chat_with_pdf_fn=_chat_with_pdf,
+    )
+    return JSONResponse(content=result)
+
+
+@app.get("/api/agent/memory")
+async def api_agent_memory():
+    """Unit 2: Return ConversationMemory state and registered agent tools."""
+    return {
+        "memory": _multi_agent.memory.summary(),
+        "tools": _multi_agent.tools.list_tools(),
+    }
+
+
+@app.post("/api/agent/memory/clear")
+async def api_agent_memory_clear():
+    """Unit 2: Clear ConversationMemory."""
+    _multi_agent.memory.clear()
+    return {"status": "cleared"}
+
+
+@app.get("/api/rpa/queue")
+async def api_rpa_queue():
+    """Unit 3 & 4: View pending DataTable rows in uipath_queue.csv."""
+    rows = _read_queue_items()
+    return {"status": "ok", "count": len(rows), "rows": rows}
+
+
+@app.post("/api/re-framework/run")
+async def api_re_framework_run(
+    max_retry_number: int = Form(2),
+    simulate_system_error: bool = Form(False),
+    flush_excel: bool = Form(False),
+):
+    """Unit 5: Execute the RE Framework State Machine."""
+    result = _run_re_framework(
+        max_retry_number=max(0, min(int(max_retry_number), 5)),
+        simulate_system_error=bool(simulate_system_error),
+        flush_excel=bool(flush_excel),
+    )
+    return JSONResponse(content=result)
+
+
+@app.get("/api/re-framework/logs")
+async def api_re_framework_logs(limit: int = 80):
+    """Unit 5: Return recent lines from logs/re_framework.log."""
+    return {"status": "ok", "logs": _get_re_logs(limit=max(10, min(limit, 300)))}
+
+
 @app.get("/", response_class=HTMLResponse)
 async def serve_dashboard():
     """Serves the AI Resume Match Agent Dashboard."""
@@ -846,6 +1056,31 @@ async def api_analyze(
                     "message": output.get("message", "Could not complete analysis. Check resume details.")
                 }
             )
+
+        # ── Excel Auto-Logger: write result directly to Resume_Results.xlsx ──
+        try:
+            from uipath_exporter import append_result as _uipath_log
+            _profile = output.get("profile", {})
+            _best = output.get("best_match", {})
+            _job = _best.get("job", output.get("job", {}))
+            _uipath_log(
+                candidate_name=_profile.get("name", "Unknown"),
+                job_title=_job.get("title", "Unknown"),
+                company=_job.get("company", "Unknown"),
+                match_score=_best.get("match_percentage", output.get("analysis", {}).get("match_percentage", 0)),
+            )
+            # Immediately flush queue to Excel via COM (no UiPath bot needed)
+            import threading as _threading
+            def _flush_to_excel():
+                try:
+                    from excel_writer import run_once as _xl_run
+                    _xl_run()
+                except Exception as _xl_err:
+                    print(f"Notice: Excel flush skipped — {_xl_err}")
+            _threading.Thread(target=_flush_to_excel, daemon=True).start()
+        except Exception as _uipath_err:
+            print(f"Notice: Excel export skipped — {_uipath_err}")
+        # ─────────────────────────────────────────────────────────────────────
 
         return JSONResponse(content=output)
 

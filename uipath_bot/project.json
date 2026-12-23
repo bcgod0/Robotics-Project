@@ -1,0 +1,32 @@
+{
+  "name": "ResumeAnalyzerExcelLogger",
+  "description": "Reads resume analysis results from uipath_queue.csv and appends them to Resume_Results.xlsx",
+  "projectVersion": "1.0.0",
+  "studioVersion": "26.10.0.0",
+  "schemaVersion": "4.0",
+  "targetFramework": "Windows",
+  "expressionLanguage": "VisualBasic",
+  "entryPoints": [
+    "Main.xaml"
+  ],
+  "dependencies": {
+    "UiPath.Excel.Activities": "[2.21.0,)",
+    "UiPath.System.Activities": "[23.0.0,)"
+  },
+  "libraryOptions": {
+    "includeOriginalXaml": false,
+    "privateWorkflows": []
+  },
+  "runtimeOptions": {
+    "autoDispose": false,
+    "netFrameworkLaunchTarget": "net6"
+  },
+  "toolsOptions": {
+    "analyzerOptions": {
+      "rules": {}
+    }
+  },
+  "designOptions": {
+    "projectProfile": "Attended"
+  }
+}

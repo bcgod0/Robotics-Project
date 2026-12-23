@@ -4,59 +4,8 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>AI Resume Analyzer &amp; Job Matching Agent</title>
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<script id="tailwind-config">
-    tailwind.config = {
-      darkMode: "class",
-      theme: {
-        extend: {
-          colors: {
-            "surface": "#f7f9fc",
-            "on-surface": "#191c1e",
-            "on-surface-variant": "#6b7280",
-            "surface-container": "#eceef1",
-            "surface-container-high": "#e6e8eb",
-            "surface-container-highest": "#e0e3e6",
-            "surface-container-low": "#f2f4f7",
-            "surface-container-lowest": "#ffffff",
-            "primary": "#0c1014",
-            "primary-container": "#212529",
-            "on-primary": "#ffffff",
-            "secondary": "#00687a",
-            "secondary-container": "#57dffe",
-            "tertiary": "#1a0c00",
-            "tertiary-fixed-dim": "#ffb95f",
-            "dark-panel": "#212529",
-            "dark-card": "#2b3036",
-            "dark-elevated": "#343a40",
-            "accent-emerald": "#4edea3",
-            "accent-amber": "#f59e0b",
-            "accent-rose": "#f43f5e",
-            "accent-cyan": "#06b6d4"
-          },
-          fontFamily: {
-            sans: ["Plus Jakarta Sans", "Inter", "sans-serif"],
-            "headline": ["Plus Jakarta Sans", "sans-serif"],
-            "body": ["Inter", "sans-serif"]
-          },
-          borderRadius: {
-            "3xl": "1.75rem",
-            "4xl": "2.25rem"
-          },
-          boxShadow: {
-            "soft": "0 10px 30px -10px rgba(0,0,0,0.05), 0 4px 6px -2px rgba(0,0,0,0.02)",
-            "elevated": "0 20px 40px -15px rgba(0,0,0,0.07)",
-            "floating": "0 25px 50px -12px rgba(15, 23, 42, 0.12)",
-            "dark-subtle": "0 10px 25px -5px rgba(0, 0, 0, 0.35)"
-          }
-        }
-      }
-    };
-  </script>
+<link href="/stitch_assets/local_ui.css" rel="stylesheet"/>
+<script src="/stitch_assets/local_icons.js" defer></script>
 <style>
     @layer base {
       html, body {
@@ -98,6 +47,9 @@
 <nav class="flex xl:flex-col items-center gap-2 md:gap-3">
 <a href="/" class="w-11 h-11 rounded-2xl bg-[#212529] text-white flex items-center justify-center shadow-md hover:scale-105 transition-all" title="Dashboard">
 <span class="material-symbols-outlined text-[21px]">dashboard</span>
+</a>
+<a href="/lab" class="w-11 h-11 rounded-2xl bg-slate-100 text-slate-600 hover:bg-amber-50 hover:text-amber-600 flex items-center justify-center border border-slate-200/70 hover:scale-105 transition-all" title="CA212E Syllabus Lab (Units 1–5)">
+<span class="material-symbols-outlined text-[21px]">science</span>
 </a>
 </nav>
 </div>

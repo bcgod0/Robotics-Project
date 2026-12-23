@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CA212E Syllabus Lab — Robotic Agentic Automation</title>
+  <link href="/stitch_assets/local_ui.css" rel="stylesheet"/>
+  <script src="/stitch_assets/local_icons.js" defer></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
+    .tab-active { background: #212529; color: #fff; box-shadow: 0 6px 18px rgba(33,37,41,0.18); }
+  </style>
+</head>
+<body class="min-h-screen bg-[#e8edf2] text-[#191c1e] p-3 sm:p-5 md:p-8 flex justify-center">
+  <div class="w-full max-w-[1440px] bg-white rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden flex flex-col xl:flex-row min-h-[860px]">
+    <!-- Slim Nav Rail -->
+    <aside class="w-full xl:w-20 bg-white border-b xl:border-b-0 xl:border-r border-slate-100 flex xl:flex-col items-center justify-between p-3.5 xl:py-7 shrink-0">
+      <div class="flex xl:flex-col items-center gap-6">
+        <div class="w-11 h-11 rounded-2xl bg-amber-50 flex items-center justify-center text-amber-600 border border-amber-100">
+          <span class="material-symbols-outlined text-[26px]">all_inclusive</span>
+        </div>
+        <nav class="flex xl:flex-col items-center gap-2.5">
+          <a href="/" class="w-11 h-11 rounded-2xl bg-slate-100 text-slate-600 hover:bg-slate-200 flex items-center justify-center transition-all" title="Main Dashboard">
+            <span class="material-symbols-outlined text-[21px]">dashboard</span>
+          </a>
+          <a href="/lab" class="w-11 h-11 rounded-2xl bg-[#212529] text-white flex items-center justify-center shadow-md transition-all" title="CA212E Syllabus Lab">
+            <span class="material-symbols-outlined text-[21px]">science</span>
+          </a>
+          <a href="/gradio" class="w-11 h-11 rounded-2xl bg-slate-100 text-slate-600 hover:bg-slate-200 flex items-center justify-center transition-all" title="Gradio Interface">
+            <span class="material-symbols-outlined text-[21px]">tune</span>
+          </a>
+        </nav>
+      </div>
+      <div class="hidden xl:flex flex-col items-center gap-2 text-[10px] font-bold text-slate-400 tracking-widest uppercase" style="writing-mode: vertical-rl;">
+        CA212E LAB
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col p-5 md:p-8 bg-[#f7f9fc] overflow-y-auto">
+      <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-semibold mb-2">
+            <span class="material-symbols-outlined text-[14px]">school</span>
+            KIET CA212E • Robotic Agentic Automation
+          </span>
+          <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900">Syllabus Interactive Lab (Units 1–5)</h1>
+          <p class="text-sm text-slate-500 mt-1">FAISS RAG, Chat with PDFs, Multi-Agent ReAct, Real-Time Voice Agent, UiPath Queue &amp; RE Framework</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="switchTab('unit1')" id="btn-unit1" class="tab-active px-4 py-2 rounded-xl text-xs font-semibold transition-all">Unit 1: RAG &amp; PDF</button>
+          <button onclick="switchTab('unit2')" id="btn-unit2" class="bg-white border border-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-50 transition-all">Unit 2: Agents &amp; Voice</button>
+          <button onclick="switchTab('unit34')" id="btn-unit34" class="bg-white border border-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-50 transition-all">Unit 3–4: UiPath</button>
+          <button onclick="switchTab('unit5')" id="btn-unit5" class="bg-white border border-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-50 transition-all">Unit 5: RE Framework</button>
+        </div>
+      </header>
+
+      <!-- ── UNIT 1: LLMs, FAISS RAG & Chat with PDFs ──────────────────── -->
+      <section id="tab-unit1" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Index Resume -->
+        <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/70">
+          <h2 class="text-lg font-bold flex items-center gap-2 mb-1">
+            <span class="material-symbols-outlined text-cyan-600">database</span>
+            1. Index Resume PDF into FAISS Vector DB
+          </h2>
+          <p class="text-xs text-slate-500 mb-4">Splits text into overlapping chunks, computes dense vectors, and builds a <code>FAISS IndexFlatIP</code> cosine index.</p>
+          <input id="ragPdfFile" type="file" accept=".pdf" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-slate-900 file:text-white file:font-semibold mb-3"/>
+          <textarea id="ragResumeText" rows="5" placeholder="...or paste resume text here to index into FAISS." class="w-full rounded-2xl border-slate-200 text-xs p-3 focus:ring-cyan-500 focus:border-cyan-500 mb-3"></textarea>
+          <div class="flex items-center gap-3">
+            <button onclick="indexResumeRAG()" class="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">Index in FAISS</button>
+            <button onclick="matchJobsRAG()" class="px-5 py-2.5 rounded-xl bg-cyan-50 text-cyan-700 border border-cyan-200 text-xs font-semibold hover:bg-cyan-100 transition">Semantic Job Match</button>
+          </div>
+          <div id="ragIndexStatus" class="mt-4 text-xs bg-slate-50 rounded-2xl p-3 border border-slate-100 text-slate-600">Status: Checking FAISS index...</div>
+          <div id="ragJobsOutput" class="mt-4 space-y-2 max-h-60 overflow-y-auto"></div>
+        </div>
+
+        <!-- Chat with PDFs -->
+        <div class="bg-[#212529] text-white rounded-3xl p-6 shadow-xl flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-lg font-bold flex items-center gap-2">
+                <span class="material-symbols-outlined text-emerald-400">chat</span>
+                2. Chat with PDFs (RAG Q&amp;A)
+              </h2>
+              <p class="text-xs text-slate-400">Unit 1 Hands-on • Compare Prompt Engineering strategies</p>
+            </div>
+            <select id="promptMode" class="bg-[#2b3036] border border-slate-600 text-xs rounded-xl px-3 py-1.5 text-white">
+              <option value="chain_of_thought">Chain-of-Thought</option>
+              <option value="few_shot">Few-Shot</option>
+              <option value="zero_shot">Zero-Shot</option>
+            </select>
+          </div>
+          <div id="chatMessages" class="flex-1 min-h-[260px] max-h-[340px] overflow-y-auto space-y-3 bg-[#191d20] rounded-2xl p-4 mb-4 text-xs">
+            <div class="text-slate-400">Index a resume PDF on the left, then ask any question (e.g., "What Python projects has this candidate built?" or "List their top skills").</div>
+          </div>
+          <div class="flex gap-2">
+            <input id="chatInput" type="text" placeholder="Ask a question about your indexed PDF..." onkeydown="if(event.key==='Enter') sendChatPDF()" class="flex-1 rounded-xl bg-[#2b3036] border border-slate-600 text-white text-xs px-3 py-2.5 placeholder-slate-400"/>
+            <button onclick="sendChatPDF()" class="px-5 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs hover:bg-emerald-400 transition">Ask</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── UNIT 2: Multi-Agent ReAct & Real-Time Voice Agent ─────────── -->
+      <section id="tab-unit2" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Multi-Agent ReAct -->
+        <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/70">
+          <h2 class="text-lg font-bold flex items-center gap-2 mb-1">
+            <span class="material-symbols-outlined text-indigo-600">hub</span>
+            Multi-Agent ReAct Orchestrator
+          </h2>
+          <p class="text-xs text-slate-500 mb-4">Coordinates <b>ResumeParserAgent</b> → <b>RAGRetrieverAgent</b> → <b>GapAnalystAgent</b> → <b>Orchestrator</b> with explicit <code>Plan → Execute → Observe</code> trace.</p>
+          <input id="agentGoal" type="text" value="Find my best matching jobs and analyze skill gaps" class="w-full rounded-xl border-slate-200 text-xs p-2.5 mb-3"/>
+          <textarea id="agentResumeText" rows="4" placeholder="Paste resume text (leave blank to reuse the PDF indexed in Unit 1)." class="w-full rounded-2xl border-slate-200 text-xs p-3 mb-3"></textarea>
+          <div class="flex gap-2 mb-4">
+            <button onclick="runMultiAgent()" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-500 transition">Run ReAct Workflow</button>
+            <button onclick="clearAgentMemory()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 transition">Clear Memory</button>
+          </div>
+          <div id="agentSummary" class="text-xs bg-indigo-50 text-indigo-900 rounded-2xl p-3 mb-3 hidden"></div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Plan → Execute → Observe Trace</h3>
+          <div id="reactTrace" class="space-y-2 max-h-72 overflow-y-auto text-xs text-slate-600">No trace yet. Click "Run ReAct Workflow".</div>
+        </div>
+
+        <!-- Real-Time Voice Agent -->
+        <div class="bg-[#212529] text-white rounded-3xl p-6 shadow-xl flex flex-col">
+          <h2 class="text-lg font-bold flex items-center gap-2 mb-1">
+            <span class="material-symbols-outlined text-amber-400">mic</span>
+            Real-Time Voice Career Agent
+          </h2>
+          <p class="text-xs text-slate-400 mb-4">Uses Web Speech API (Browser STT + TTS) connected to <code>CareerCoachAgent</code> + Memory + FAISS RAG.</p>
+          <div class="flex items-center gap-3 mb-4">
+            <button id="voiceMicBtn" onclick="toggleVoiceMic()" class="px-5 py-3 rounded-2xl bg-amber-400 text-slate-950 text-xs font-bold flex items-center gap-2 hover:bg-amber-300 transition">
+              <span class="material-symbols-outlined text-[18px]">mic</span>
+              Start Speaking
+            </button>
+            <label class="flex items-center gap-1.5 text-xs text-slate-300">
+              <input id="voiceSpeakToggle" type="checkbox" checked class="rounded"/>
+              Speak reply aloud
+            </label>
+          </div>
+          <div id="voiceStatus" class="text-xs text-slate-400 mb-3">Ready. Click the mic button or type below.</div>
+          <div id="voiceLog" class="flex-1 min-h-[220px] max-h-[300px] overflow-y-auto space-y-3 bg-[#191d20] rounded-2xl p-4 mb-4 text-xs"></div>
+          <div class="flex gap-2">
+            <input id="voiceTextInput" type="text" placeholder="Or type to CareerCoachAgent..." onkeydown="if(event.key==='Enter') sendVoiceTurn()" class="flex-1 rounded-xl bg-[#2b3036] border border-slate-600 text-white text-xs px-3 py-2.5"/>
+            <button onclick="sendVoiceTurn()" class="px-5 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs">Send</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── UNIT 3 & 4: UiPath Studio Basics & Data Manipulation ───────── -->
+      <section id="tab-unit34" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/70">
+          <h2 class="text-lg font-bold flex items-center gap-2 mb-2">
+            <span class="material-symbols-outlined text-blue-600">account_tree</span>
+            UiPath Workflow Architecture (Units 3 &amp; 4)
+          </h2>
+          <p class="text-xs text-slate-500 mb-4">Matches <code>uipath_bot/ResumeAnalyzerExcelLogger/Main.xaml</code> and <code>uipath_bot/SETUP_GUIDE.md</code>.</p>
+          <ul class="space-y-2 text-xs text-slate-700">
+            <li class="p-3 rounded-2xl bg-slate-50 border border-slate-100"><b>Variables &amp; Arguments:</b> <code>in_CsvPath</code>, <code>in_ExcelPath</code>, <code>dtResults</code> (DataTable), <code>intScore</code>, <code>strTier</code>, <code>out_RowsWritten</code></li>
+            <li class="p-3 rounded-2xl bg-slate-50 border border-slate-100"><b>Control Flow:</b> <code>If</code> (check queue file &amp; empty rows) → <code>For Each Row</code> loop → <code>Switch</code> on match tier (Tier A ≥80, Tier B ≥60, Tier C &lt;60)</li>
+            <li class="p-3 rounded-2xl bg-slate-50 border border-slate-100"><b>DataTables &amp; Excel Automation:</b> <code>Read CSV</code> → <code>Filter Data Table</code> → <code>Write Range / Append Range</code> into <code>Resume_Results.xlsx</code></li>
+            <li class="p-3 rounded-2xl bg-slate-50 border border-slate-100"><b>UI Automation &amp; Selectors:</b> <code>Type Into</code>, <code>Click</code>, anchored dynamic selectors for Excel-to-Web job tracker entry</li>
+          </ul>
+        </div>
+        <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/70">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-lg font-bold flex items-center gap-2">
+              <span class="material-symbols-outlined text-emerald-600">table_view</span>
+              Live Queue DataTable (<code>uipath_queue.csv</code>)
+            </h2>
+            <button onclick="loadRpaQueue()" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold">Refresh</button>
+          </div>
+          <div id="rpaQueueTable" class="overflow-x-auto text-xs text-slate-600">Click Refresh to inspect pending queue rows.</div>
+        </div>
+      </section>
+
+      <!-- ── UNIT 5: RE Framework State Machine ─────────────────────────── -->
+      <section id="tab-unit5" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/70">
+          <h2 class="text-lg font-bold flex items-center gap-2 mb-1">
+            <span class="material-symbols-outlined text-rose-600">settings_suggest</span>
+            RE Framework State Machine Simulator
+          </h2>
+          <p class="text-xs text-slate-500 mb-4">Executes <b>INIT → GET_TRANSACTION_DATA → PROCESS_TRANSACTION → END_PROCESS</b> with Business vs System Exceptions and Retry logic.</p>
+          <div class="flex flex-wrap items-center gap-4 mb-4 text-xs">
+            <label class="flex items-center gap-2">
+              MaxRetryNumber:
+              <input id="reMaxRetries" type="number" min="0" max="5" value="2" class="w-16 rounded-xl border-slate-200 text-xs py-1 px-2"/>
+            </label>
+            <label class="flex items-center gap-2">
+              <input id="reSimError" type="checkbox" checked class="rounded text-rose-600"/>
+              Simulate transient SystemException (tests Retry)
+            </label>
+          </div>
+          <button onclick="runREFramework()" class="px-5 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-500 transition mb-4">▶ Run RE Framework</button>
+          <div id="reStats" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4"></div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">State Transitions</h3>
+          <div id="reTransitions" class="space-y-1.5 max-h-60 overflow-y-auto text-xs text-slate-600">No run executed yet.</div>
+        </div>
+
+        <div class="bg-[#212529] text-white rounded-3xl p-6 shadow-xl flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-lg font-bold flex items-center gap-2">
+              <span class="material-symbols-outlined text-emerald-400">terminal</span>
+              Structured Execution Logs
+            </h2>
+            <button onclick="loadRELogs()" class="px-3 py-1.5 rounded-xl bg-[#2b3036] border border-slate-600 text-xs font-semibold hover:bg-slate-700">Reload Logs</button>
+          </div>
+          <pre id="reLogs" class="flex-1 min-h-[320px] max-h-[420px] overflow-auto bg-[#14171a] text-emerald-300 text-[11px] leading-relaxed p-4 rounded-2xl whitespace-pre-wrap">logs/re_framework.log will appear here...</pre>
+        </div>
+      </section>
+    </main>
+  </div>
+
+<script>
+  const tabs = ['unit1', 'unit2', 'unit34', 'unit5'];
+  function switchTab(id) {
+    tabs.forEach(t => {
+      document.getElementById('tab-' + t).classList.toggle('hidden', t !== id);
+      const btn = document.getElementById('btn-' + t);
+      if (t === id) {
+        btn.className = 'tab-active px-4 py-2 rounded-xl text-xs font-semibold transition-all';
+      } else {
+        btn.className = 'bg-white border border-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-50 transition-all';
+      }
+    });
+    if (id === 'unit34') loadRpaQueue();
+    if (id === 'unit5') loadRELogs();
+  }
+
+  async function refreshRagStatus() {
+    try {
+      const res = await fetch('/api/rag/status');
+      const data = await res.json();
+      const r = data.resume_index;
+      const j = data.jobs_index;
+      document.getElementById('ragIndexStatus').innerHTML =
+        `<b>Resume Index:</b> ${r.indexed ? `✅ ${r.chunks} chunks (${r.source_name}) • ${r.vector_engine}` : 'Not indexed yet'}<br>` +
+        `<b>Jobs Catalog:</b> ${j.indexed || 0} roles ready in FAISS (${j.vector_engine || 'cached'})`;
+    } catch (e) {
+      document.getElementById('ragIndexStatus').textContent = 'Error checking FAISS status: ' + e;
+    }
+  }
+
+  async function indexResumeRAG() {
+    const fd = new FormData();
+    const fileInput = document.getElementById('ragPdfFile');
+    if (fileInput.files.length > 0) fd.append('resume_file', fileInput.files[0]);
+    fd.append('resume_text', document.getElementById('ragResumeText').value);
+    document.getElementById('ragIndexStatus').textContent = 'Indexing into FAISS...';
+    const res = await fetch('/api/rag/index', { method: 'POST', body: fd });
+    const data = await res.json();
+    if (data.status === 'ok') {
+      document.getElementById('ragIndexStatus').innerHTML =
+        `✅ Indexed <b>${data.indexed} chunks</b> (dim=${data.dimension}) in <b>${data.vector_engine}</b> using <code>${data.embedding_backend}</code>.`;
+    } else {
+      document.getElementById('ragIndexStatus').textContent = '⚠️ ' + (data.message || 'Index failed');
+    }
+  }
+
+  async function matchJobsRAG() {
+    const fd = new FormData();
+    fd.append('query', document.getElementById('ragResumeText').value);
+    fd.append('top_k', '5');
+    const res = await fetch('/api/rag/match-jobs', { method: 'POST', body: fd });
+    const data = await res.json();
+    const box = document.getElementById('ragJobsOutput');
+    if (data.status !== 'ok') {
+      box.innerHTML = `<div class="text-xs text-rose-600">${data.message}</div>`;
+      return;
+    }
+    box.innerHTML = data.jobs.map(j => `
+      <div class="p-3 rounded-2xl bg-cyan-50/60 border border-cyan-100 text-xs">
+        <div class="flex justify-between font-bold text-slate-800">
+          <span>#${j.rank} ${j.title} @ ${j.company}</span>
+          <span class="text-cyan-700">sim=${j.score}</span>
+        </div>
+        <div class="text-slate-600 mt-1">Skills: ${(j.required_skills || []).join(', ')}</div>
+      </div>`).join('');
+  }
+
+  async function sendChatPDF() {
+    const input = document.getElementById('chatInput');
+    const q = input.value.trim();
+    if (!q) return;
+    input.value = '';
+    const box = document.getElementById('chatMessages');
+    box.innerHTML += `<div class="text-right"><span class="inline-block bg-emerald-600 text-white px-3 py-2 rounded-2xl">${q}</span></div>`;
+    const fd = new FormData();
+    fd.append('question', q);
+    fd.append('prompt_mode', document.getElementById('promptMode').value);
+    const res = await fetch('/api/chat-pdf', { method: 'POST', body: fd });
+    const data = await res.json();
+    if (data.status === 'ok') {
+      const src = (data.sources || []).map(s => `Chunk ${s.chunk_id} (${s.score})`).join(', ');
+      box.innerHTML += `<div class="bg-[#2b3036] p-3 rounded-2xl border border-slate-700 whitespace-pre-wrap">${data.answer}<div class="text-[10px] text-emerald-400 mt-2">Mode: ${data.prompt_mode} • Sources: ${src}</div></div>`;
+    } else {
+      box.innerHTML += `<div class="bg-rose-900/50 p-3 rounded-2xl text-rose-200">${data.message}</div>`;
+    }
+    box.scrollTop = box.scrollHeight;
+  }
+
+  async function runMultiAgent() {
+    const fd = new FormData();
+    fd.append('resume_text', document.getElementById('agentResumeText').value);
+    fd.append('goal', document.getElementById('agentGoal').value);
+    document.getElementById('reactTrace').textContent = 'Running Multi-Agent Orchestrator...';
+    const res = await fetch('/api/agent/run', { method: 'POST', body: fd });
+    const data = await res.json();
+    if (data.status !== 'ok') {
+      document.getElementById('reactTrace').textContent = '⚠️ ' + (data.message || 'Agent run failed');
+      return;
+    }
+    const sum = document.getElementById('agentSummary');
+    sum.textContent = data.summary;
+    sum.classList.remove('hidden');
+    document.getElementById('reactTrace').innerHTML = (data.react_trace || []).map(s => {
+      const color = s.phase === 'Plan' ? 'bg-amber-100 text-amber-800' : (s.phase === 'Execute' ? 'bg-blue-100 text-blue-800' : 'bg-emerald-100 text-emerald-800');
+      return `<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+        <span class="px-2 py-0.5 rounded-md font-bold text-[10px] ${color}">${s.phase}</span>
+        <b class="ml-1 text-slate-800">${s.agent}</b>
+        <span class="text-slate-400 ml-1">${s.timestamp}</span>
+        <div class="mt-1 text-slate-700">${s.thought}</div>
+        ${s.output_summary ? `<div class="mt-1 text-[11px] text-slate-500 italic">→ ${s.output_summary}</div>` : ''}
+      </div>`;
+    }).join('');
+  }
+
+  async function clearAgentMemory() {
+    await fetch('/api/agent/memory/clear', { method: 'POST' });
+    document.getElementById('voiceLog').innerHTML = '<div class="text-slate-400">Memory cleared.</div>';
+  }
+
+  let recognition = null;
+  function toggleVoiceMic() {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      document.getElementById('voiceStatus').textContent = 'Browser SpeechRecognition unavailable — use Chrome/Edge or type below.';
+      return;
+    }
+    if (recognition) {
+      recognition.stop();
+      recognition = null;
+      return;
+    }
+    recognition = new SpeechRec();
+    recognition.lang = 'en-US';
+    recognition.interimResults = false;
+    document.getElementById('voiceStatus').textContent = '🎙️ Listening...';
+    recognition.onresult = (e) => {
+      const transcript = e.results[0][0].transcript;
+      document.getElementById('voiceTextInput').value = transcript;
+      sendVoiceTurn();
+    };
+    recognition.onerror = (e) => {
+      document.getElementById('voiceStatus').textContent = 'Mic error: ' + e.error;
+    };
+    recognition.onend = () => {
+      recognition = null;
+      document.getElementById('voiceStatus').textContent = 'Ready.';
+    };
+    recognition.start();
+  }
+
+  async function sendVoiceTurn() {
+    const input = document.getElementById('voiceTextInput');
+    const q = input.value.trim();
+    if (!q) return;
+    input.value = '';
+    const log = document.getElementById('voiceLog');
+    log.innerHTML += `<div class="text-right"><span class="inline-block bg-amber-500 text-slate-950 font-semibold px-3 py-2 rounded-2xl">${q}</span></div>`;
+    const fd = new FormData();
+    fd.append('question', q);
+    const res = await fetch('/api/voice-agent', { method: 'POST', body: fd });
+    const data = await res.json();
+    const ans = data.answer || data.message || '';
+    log.innerHTML += `<div class="bg-[#2b3036] p-3 rounded-2xl border border-slate-700">${ans}</div>`;
+    log.scrollTop = log.scrollHeight;
+    if (document.getElementById('voiceSpeakToggle').checked && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(new SpeechSynthesisUtterance(ans));
+    }
+  }
+
+  async function loadRpaQueue() {
+    const res = await fetch('/api/rpa/queue');
+    const data = await res.json();
+    const box = document.getElementById('rpaQueueTable');
+    if (!data.rows || data.rows.length === 0) {
+      box.innerHTML = '<div class="p-4 bg-slate-50 rounded-2xl text-slate-500">Queue is currently empty (already flushed to <code>Resume_Results.xlsx</code> or no runs queued yet).</div>';
+      return;
+    }
+    const headers = Object.keys(data.rows[0]);
+    box.innerHTML = `<table class="w-full text-left border-collapse">
+      <thead><tr class="bg-slate-100">${headers.map(h => `<th class="p-2 border-b">${h}</th>`).join('')}</tr></thead>
+      <tbody>${data.rows.map(r => `<tr>${headers.map(h => `<td class="p-2 border-b">${r[h]}</td>`).join('')}</tr>`).join('')}</tbody>
+    </table>`;
+  }
+
+  async function runREFramework() {
+    const fd = new FormData();
+    fd.append('max_retry_number', document.getElementById('reMaxRetries').value);
+    fd.append('simulate_system_error', document.getElementById('reSimError').checked ? 'true' : 'false');
+    fd.append('flush_excel', 'false');
+    const res = await fetch('/api/re-framework/run', { method: 'POST', body: fd });
+    const data = await res.json();
+    const st = data.stats || {};
+    document.getElementById('reStats').innerHTML = `
+      <div class="p-2.5 rounded-xl bg-slate-100 text-center"><div class="text-lg font-extrabold">${st.total || 0}</div><div class="text-[10px] text-slate-500">TOTAL</div></div>
+      <div class="p-2.5 rounded-xl bg-emerald-50 text-emerald-700 text-center"><div class="text-lg font-extrabold">${st.succeeded || 0}</div><div class="text-[10px]">SUCCEEDED</div></div>
+      <div class="p-2.5 rounded-xl bg-amber-50 text-amber-700 text-center"><div class="text-lg font-extrabold">${st.business_exceptions || 0}</div><div class="text-[10px]">BUSINESS EXC</div></div>
+      <div class="p-2.5 rounded-xl bg-rose-50 text-rose-700 text-center"><div class="text-lg font-extrabold">${st.retries_used || 0}</div><div class="text-[10px]">RETRIES</div></div>`;
+    document.getElementById('reTransitions').innerHTML = (data.transitions || []).map(tr =>
+      `<div class="p-2 rounded-xl bg-slate-50 border border-slate-200"><b>${tr.from}</b> → <b>${tr.to}</b> <span class="text-slate-400">(${tr.reason})</span></div>`
+    ).join('');
+    loadRELogs();
+  }
+
+  async function loadRELogs() {
+    const res = await fetch('/api/re-framework/logs');
+    const data = await res.json();
+    document.getElementById('reLogs').textContent = (data.logs || []).join('\n') || 'No logs yet. Click Run RE Framework.';
+  }
+
+  refreshRagStatus();
+</script>
+</body>
+</html>
+
