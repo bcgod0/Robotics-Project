@@ -44,14 +44,14 @@
             <span class="material-symbols-outlined text-[14px]">school</span>
             KIET CA212E • Robotic Agentic Automation
           </span>
-          <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900">Syllabus Interactive Lab (Units 1–5)</h1>
+          <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900">Automation Lab</h1>
           <p class="text-sm text-slate-500 mt-1">FAISS RAG, Chat with PDFs, Multi-Agent ReAct, Real-Time Voice Agent, UiPath Queue &amp; RE Framework</p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button onclick="switchTab('unit1')" id="btn-unit1" class="tab-active px-4 py-2 rounded-xl text-xs font-semibold transition-all">Unit 1: RAG &amp; PDF</button>
-          <button onclick="switchTab('unit2')" id="btn-unit2" class="bg-white border border-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-50 transition-all">Unit 2: Agents &amp; Voice</button>
-          <button onclick="switchTab('unit34')" id="btn-unit34" class="bg-white border border-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-50 transition-all">Unit 3–4: UiPath</button>
-          <button onclick="switchTab('unit5')" id="btn-unit5" class="bg-white border border-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-50 transition-all">Unit 5: RE Framework</button>
+          <button onclick="switchTab('unit1')" id="btn-unit1" class="tab-active px-4 py-2 rounded-xl text-xs font-semibold transition-all">RAG &amp; PDF</button>
+          <button onclick="switchTab('unit2')" id="btn-unit2" class="bg-white border border-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-50 transition-all">Agents &amp; Voice</button>
+          <button onclick="switchTab('unit34')" id="btn-unit34" class="bg-white border border-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-50 transition-all">UiPath</button>
+          <button onclick="switchTab('unit5')" id="btn-unit5" class="bg-white border border-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-50 transition-all">RE Framework</button>
         </div>
       </header>
 
@@ -82,7 +82,7 @@
                 <span class="material-symbols-outlined text-emerald-400">chat</span>
                 2. Chat with PDFs (RAG Q&amp;A)
               </h2>
-              <p class="text-xs text-slate-400">Unit 1 Hands-on • Compare Prompt Engineering strategies</p>
+              <p class="text-xs text-slate-400">Compare Prompt Engineering strategies</p>
             </div>
             <select id="promptMode" class="bg-[#2b3036] border border-slate-600 text-xs rounded-xl px-3 py-1.5 text-white">
               <option value="chain_of_thought">Chain-of-Thought</option>
@@ -110,7 +110,7 @@
           </h2>
           <p class="text-xs text-slate-500 mb-4">Coordinates <b>ResumeParserAgent</b> → <b>RAGRetrieverAgent</b> → <b>GapAnalystAgent</b> → <b>Orchestrator</b> with explicit <code>Plan → Execute → Observe</code> trace.</p>
           <input id="agentGoal" type="text" value="Find my best matching jobs and analyze skill gaps" class="w-full rounded-xl border-slate-200 text-xs p-2.5 mb-3"/>
-          <textarea id="agentResumeText" rows="4" placeholder="Paste resume text (leave blank to reuse the PDF indexed in Unit 1)." class="w-full rounded-2xl border-slate-200 text-xs p-3 mb-3"></textarea>
+          <textarea id="agentResumeText" rows="4" placeholder="Paste resume text (leave blank to reuse the PDF indexed in RAG & PDF)." class="w-full rounded-2xl border-slate-200 text-xs p-3 mb-3"></textarea>
           <div class="flex gap-2 mb-4">
             <button onclick="runMultiAgent()" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-500 transition">Run ReAct Workflow</button>
             <button onclick="clearAgentMemory()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 transition">Clear Memory</button>
@@ -132,8 +132,8 @@
               <span class="material-symbols-outlined text-[18px]">mic</span>
               Start Speaking
             </button>
-            <label class="flex items-center gap-1.5 text-xs text-slate-300">
-              <input id="voiceSpeakToggle" type="checkbox" checked class="rounded"/>
+            <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer">
+              <input id="voiceSpeakToggle" type="checkbox" onchange="if(!this.checked && 'speechSynthesis' in window) window.speechSynthesis.cancel();" class="rounded"/>
               Speak reply aloud
             </label>
           </div>
@@ -151,7 +151,7 @@
         <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/70">
           <h2 class="text-lg font-bold flex items-center gap-2 mb-2">
             <span class="material-symbols-outlined text-blue-600">account_tree</span>
-            UiPath Workflow Architecture (Units 3 &amp; 4)
+            UiPath Workflow Architecture
           </h2>
           <p class="text-xs text-slate-500 mb-4">Matches <code>uipath_bot/ResumeAnalyzerExcelLogger/Main.xaml</code> and <code>uipath_bot/SETUP_GUIDE.md</code>.</p>
           <ul class="space-y-2 text-xs text-slate-700">
@@ -162,12 +162,12 @@
           </ul>
         </div>
         <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/70">
-          <div class="flex items-center justify-between mb-3">
-            <h2 class="text-lg font-bold flex items-center gap-2">
+          <div class="flex items-center justify-between gap-3 mb-3">
+            <h2 class="text-lg font-bold flex items-center gap-2 min-w-0">
               <span class="material-symbols-outlined text-emerald-600">table_view</span>
-              Live Queue DataTable (<code>uipath_queue.csv</code>)
+              <span>Live Queue DataTable <code class="text-xs font-mono text-slate-500">uipath_queue.csv</code></span>
             </h2>
-            <button onclick="loadRpaQueue()" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold">Refresh</button>
+            <button onclick="loadRpaQueue()" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shrink-0">Refresh</button>
           </div>
           <div id="rpaQueueTable" class="overflow-x-auto text-xs text-slate-600">Click Refresh to inspect pending queue rows.</div>
         </div>
@@ -331,8 +331,10 @@
   }
 
   let recognition = null;
+  let voiceInFlight = false;
   function toggleVoiceMic() {
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const btn = document.getElementById('voiceMicBtn');
     if (!SpeechRec) {
       document.getElementById('voiceStatus').textContent = 'Browser SpeechRecognition unavailable — use Chrome/Edge or type below.';
       return;
@@ -340,14 +342,26 @@
     if (recognition) {
       recognition.stop();
       recognition = null;
+      if (btn) btn.innerHTML = '<span class="material-symbols-outlined text-[18px]">mic</span> Start Speaking';
       return;
     }
+    let handled = false;
     recognition = new SpeechRec();
     recognition.lang = 'en-US';
+    recognition.continuous = false;
     recognition.interimResults = false;
-    document.getElementById('voiceStatus').textContent = '🎙️ Listening...';
+    recognition.maxAlternatives = 1;
+    document.getElementById('voiceStatus').textContent = '🎙️ Listening... (speak once)';
+    if (btn) btn.textContent = '⏹ Stop Listening';
+
     recognition.onresult = (e) => {
-      const transcript = e.results[0][0].transcript;
+      if (handled) return;
+      const result = e.results && e.results[e.resultIndex || 0];
+      if (!result || !result.isFinal) return;
+      const transcript = (result[0] && result[0].transcript || '').trim();
+      if (!transcript) return;
+      handled = true;
+      try { recognition.stop(); } catch (_) {}
       document.getElementById('voiceTextInput').value = transcript;
       sendVoiceTurn();
     };
@@ -356,28 +370,41 @@
     };
     recognition.onend = () => {
       recognition = null;
-      document.getElementById('voiceStatus').textContent = 'Ready.';
+      if (btn) btn.innerHTML = '<span class="material-symbols-outlined text-[18px]">mic</span> Start Speaking';
+      if (!voiceInFlight) {
+        document.getElementById('voiceStatus').textContent = 'Ready.';
+      }
     };
     recognition.start();
   }
 
   async function sendVoiceTurn() {
+    if (voiceInFlight) return;
     const input = document.getElementById('voiceTextInput');
     const q = input.value.trim();
     if (!q) return;
+    voiceInFlight = true;
     input.value = '';
     const log = document.getElementById('voiceLog');
     log.innerHTML += `<div class="text-right"><span class="inline-block bg-amber-500 text-slate-950 font-semibold px-3 py-2 rounded-2xl">${q}</span></div>`;
-    const fd = new FormData();
-    fd.append('question', q);
-    const res = await fetch('/api/voice-agent', { method: 'POST', body: fd });
-    const data = await res.json();
-    const ans = data.answer || data.message || '';
-    log.innerHTML += `<div class="bg-[#2b3036] p-3 rounded-2xl border border-slate-700">${ans}</div>`;
-    log.scrollTop = log.scrollHeight;
-    if (document.getElementById('voiceSpeakToggle').checked && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(new SpeechSynthesisUtterance(ans));
+    document.getElementById('voiceStatus').textContent = 'Thinking...';
+    try {
+      const fd = new FormData();
+      fd.append('question', q);
+      const res = await fetch('/api/voice-agent', { method: 'POST', body: fd });
+      const data = await res.json();
+      const ans = data.answer || data.message || '';
+      log.innerHTML += `<div class="bg-[#2b3036] p-3 rounded-2xl border border-slate-700">${ans}</div>`;
+      log.scrollTop = log.scrollHeight;
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        if (document.getElementById('voiceSpeakToggle').checked) {
+          window.speechSynthesis.speak(new SpeechSynthesisUtterance(ans));
+        }
+      }
+    } finally {
+      voiceInFlight = false;
+      document.getElementById('voiceStatus').textContent = 'Ready.';
     }
   }
 
