@@ -698,18 +698,22 @@ async def health_check():
     }
 
 
-# ── CA212E Syllabus Modules: Unit 1 (RAG), Unit 2 (Multi-Agent), Unit 5 (RE) ─
+# ── CA212E Syllabus Modules: Unit 1 (RAG), Unit 2 (Multi-Agent) ──────────────
 from rag_engine import (
     resume_rag_store as _resume_rag_store,
     job_rag_store as _job_rag_store,
     chat_with_pdf as _chat_with_pdf,
 )
 from agent_system import MultiAgentOrchestrator as _MultiAgentOrchestrator
-from re_framework import (
-    run_re_framework_demo as _run_re_framework,
-    read_queue_items as _read_queue_items,
-    get_recent_logs as _get_re_logs,
-)
+
+
+def _read_queue_items() -> List[Dict]:
+    import csv
+    queue_csv = os.path.join(_base_dir, "uipath_queue.csv")
+    if not os.path.isfile(queue_csv):
+        return []
+    with open(queue_csv, "r", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
 
 
 def _safe_uipath_log(**kwargs):
@@ -885,27 +889,6 @@ async def api_rpa_queue():
     """Unit 3 & 4: View pending DataTable rows in uipath_queue.csv."""
     rows = _read_queue_items()
     return {"status": "ok", "count": len(rows), "rows": rows}
-
-
-@app.post("/api/re-framework/run")
-async def api_re_framework_run(
-    max_retry_number: int = Form(2),
-    simulate_system_error: bool = Form(False),
-    flush_excel: bool = Form(False),
-):
-    """Unit 5: Execute the RE Framework State Machine."""
-    result = _run_re_framework(
-        max_retry_number=max(0, min(int(max_retry_number), 5)),
-        simulate_system_error=bool(simulate_system_error),
-        flush_excel=bool(flush_excel),
-    )
-    return JSONResponse(content=result)
-
-
-@app.get("/api/re-framework/logs")
-async def api_re_framework_logs(limit: int = 80):
-    """Unit 5: Return recent lines from logs/re_framework.log."""
-    return {"status": "ok", "logs": _get_re_logs(limit=max(10, min(limit, 300)))}
 
 
 @app.get("/", response_class=HTMLResponse)

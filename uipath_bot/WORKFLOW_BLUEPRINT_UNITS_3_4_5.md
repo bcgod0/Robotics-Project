@@ -58,7 +58,7 @@ Using wildcard `*` makes the selector resilient to changing page titles/sessions
 
 ---
 
-## Unit 5 — Recording, Debugging & RE Framework
+## Unit 5 — Recording & Debugging
 
 ### Recording Techniques Comparison
 - **Web Recording:** Browser DOM automation (`Click`, `Type Into` using HTML selectors).
@@ -70,19 +70,4 @@ Using wildcard `*` makes the selector resilient to changing page titles/sessions
 2. Run in **Debug Mode** (`F5`).
 3. Use **Step Into** (`F11`) to inspect each activity one by one.
 4. Monitor `dtResults`, `intScore`, and `strTier` in the **Watch / Locals** panel.
-
-### RE Framework State Machine
-```mermaid
-stateDiagram-v2
-    [*] --> Init
-    Init --> GetTransactionData : Success
-    Init --> EndProcess : System Exception
-    GetTransactionData --> ProcessTransaction : New Queue Item
-    GetTransactionData --> EndProcess : No More Data
-    ProcessTransaction --> GetTransactionData : Success / BusinessRuleException
-    ProcessTransaction --> Init : SystemException (Retry <= MaxRetryNumber)
-    EndProcess --> [*]
-```
-
-The Python mirror of this exact state machine runs live at **`/lab` → Unit 5: RE Framework** (`re_framework.py`) and writes structured logs to `logs/re_framework.log`.
 

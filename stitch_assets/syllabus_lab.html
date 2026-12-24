@@ -45,13 +45,12 @@
             KIET CA212E • Robotic Agentic Automation
           </span>
           <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900">Automation Lab</h1>
-          <p class="text-sm text-slate-500 mt-1">FAISS RAG, Chat with PDFs, Multi-Agent ReAct, Real-Time Voice Agent, UiPath Queue &amp; RE Framework</p>
+          <p class="text-sm text-slate-500 mt-1">FAISS RAG, Chat with PDFs, Multi-Agent ReAct, Real-Time Voice Agent &amp; UiPath Queue</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <button onclick="switchTab('unit1')" id="btn-unit1" class="tab-active px-4 py-2 rounded-xl text-xs font-semibold transition-all">RAG &amp; PDF</button>
           <button onclick="switchTab('unit2')" id="btn-unit2" class="bg-white border border-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-50 transition-all">Agents &amp; Voice</button>
           <button onclick="switchTab('unit34')" id="btn-unit34" class="bg-white border border-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-50 transition-all">UiPath</button>
-          <button onclick="switchTab('unit5')" id="btn-unit5" class="bg-white border border-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-semibold hover:bg-slate-50 transition-all">RE Framework</button>
         </div>
       </header>
 
@@ -172,47 +171,11 @@
           <div id="rpaQueueTable" class="overflow-x-auto text-xs text-slate-600">Click Refresh to inspect pending queue rows.</div>
         </div>
       </section>
-
-      <!-- ── UNIT 5: RE Framework State Machine ─────────────────────────── -->
-      <section id="tab-unit5" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-200/70">
-          <h2 class="text-lg font-bold flex items-center gap-2 mb-1">
-            <span class="material-symbols-outlined text-rose-600">settings_suggest</span>
-            RE Framework State Machine Simulator
-          </h2>
-          <p class="text-xs text-slate-500 mb-4">Executes <b>INIT → GET_TRANSACTION_DATA → PROCESS_TRANSACTION → END_PROCESS</b> with Business vs System Exceptions and Retry logic.</p>
-          <div class="flex flex-wrap items-center gap-4 mb-4 text-xs">
-            <label class="flex items-center gap-2">
-              MaxRetryNumber:
-              <input id="reMaxRetries" type="number" min="0" max="5" value="2" class="w-16 rounded-xl border-slate-200 text-xs py-1 px-2"/>
-            </label>
-            <label class="flex items-center gap-2">
-              <input id="reSimError" type="checkbox" checked class="rounded text-rose-600"/>
-              Simulate transient SystemException (tests Retry)
-            </label>
-          </div>
-          <button onclick="runREFramework()" class="px-5 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-500 transition mb-4">▶ Run RE Framework</button>
-          <div id="reStats" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4"></div>
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">State Transitions</h3>
-          <div id="reTransitions" class="space-y-1.5 max-h-60 overflow-y-auto text-xs text-slate-600">No run executed yet.</div>
-        </div>
-
-        <div class="bg-[#212529] text-white rounded-3xl p-6 shadow-xl flex flex-col">
-          <div class="flex items-center justify-between mb-3">
-            <h2 class="text-lg font-bold flex items-center gap-2">
-              <span class="material-symbols-outlined text-emerald-400">terminal</span>
-              Structured Execution Logs
-            </h2>
-            <button onclick="loadRELogs()" class="px-3 py-1.5 rounded-xl bg-[#2b3036] border border-slate-600 text-xs font-semibold hover:bg-slate-700">Reload Logs</button>
-          </div>
-          <pre id="reLogs" class="flex-1 min-h-[320px] max-h-[420px] overflow-auto bg-[#14171a] text-emerald-300 text-[11px] leading-relaxed p-4 rounded-2xl whitespace-pre-wrap">logs/re_framework.log will appear here...</pre>
-        </div>
-      </section>
     </main>
   </div>
 
 <script>
-  const tabs = ['unit1', 'unit2', 'unit34', 'unit5'];
+  const tabs = ['unit1', 'unit2', 'unit34'];
   function switchTab(id) {
     tabs.forEach(t => {
       document.getElementById('tab-' + t).classList.toggle('hidden', t !== id);
@@ -224,7 +187,6 @@
       }
     });
     if (id === 'unit34') loadRpaQueue();
-    if (id === 'unit5') loadRELogs();
   }
 
   async function refreshRagStatus() {
@@ -421,31 +383,6 @@
       <thead><tr class="bg-slate-100">${headers.map(h => `<th class="p-2 border-b">${h}</th>`).join('')}</tr></thead>
       <tbody>${data.rows.map(r => `<tr>${headers.map(h => `<td class="p-2 border-b">${r[h]}</td>`).join('')}</tr>`).join('')}</tbody>
     </table>`;
-  }
-
-  async function runREFramework() {
-    const fd = new FormData();
-    fd.append('max_retry_number', document.getElementById('reMaxRetries').value);
-    fd.append('simulate_system_error', document.getElementById('reSimError').checked ? 'true' : 'false');
-    fd.append('flush_excel', 'false');
-    const res = await fetch('/api/re-framework/run', { method: 'POST', body: fd });
-    const data = await res.json();
-    const st = data.stats || {};
-    document.getElementById('reStats').innerHTML = `
-      <div class="p-2.5 rounded-xl bg-slate-100 text-center"><div class="text-lg font-extrabold">${st.total || 0}</div><div class="text-[10px] text-slate-500">TOTAL</div></div>
-      <div class="p-2.5 rounded-xl bg-emerald-50 text-emerald-700 text-center"><div class="text-lg font-extrabold">${st.succeeded || 0}</div><div class="text-[10px]">SUCCEEDED</div></div>
-      <div class="p-2.5 rounded-xl bg-amber-50 text-amber-700 text-center"><div class="text-lg font-extrabold">${st.business_exceptions || 0}</div><div class="text-[10px]">BUSINESS EXC</div></div>
-      <div class="p-2.5 rounded-xl bg-rose-50 text-rose-700 text-center"><div class="text-lg font-extrabold">${st.retries_used || 0}</div><div class="text-[10px]">RETRIES</div></div>`;
-    document.getElementById('reTransitions').innerHTML = (data.transitions || []).map(tr =>
-      `<div class="p-2 rounded-xl bg-slate-50 border border-slate-200"><b>${tr.from}</b> → <b>${tr.to}</b> <span class="text-slate-400">(${tr.reason})</span></div>`
-    ).join('');
-    loadRELogs();
-  }
-
-  async function loadRELogs() {
-    const res = await fetch('/api/re-framework/logs');
-    const data = await res.json();
-    document.getElementById('reLogs').textContent = (data.logs || []).join('\n') || 'No logs yet. Click Run RE Framework.';
   }
 
   refreshRagStatus();

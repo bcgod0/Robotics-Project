@@ -170,7 +170,7 @@ class MultiAgentOrchestrator:
         if self._queue_log_fn is not None:
             self.tools.register(
                 "enqueue_uipath_result",
-                "Push top match row to uipath_queue.csv for RPA / RE Framework processing.",
+                "Push top match row to uipath_queue.csv for UiPath RPA processing.",
                 "Orchestrator",
                 lambda candidate_name, job_title, company, match_score: self._queue_log_fn(
                     candidate_name=candidate_name,
@@ -284,7 +284,7 @@ class MultiAgentOrchestrator:
             self._record(
                 "Orchestrator",
                 "Execute",
-                "Handing off top result to UiPath CSV queue for Unit 5 RE Framework processing.",
+                "Handing off top result to UiPath CSV queue for RPA processing.",
                 tool="enqueue_uipath_result",
             )
             try:
